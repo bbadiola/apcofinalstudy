@@ -1,0 +1,365 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>EMCC 1100 Practice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, focused
+   IDEA a dispatch console: each question is an incoming call card, the board logs every call
+   PICTURE the live 120-cell call board, filling green/red as you answer, beside the call card
+   COLOUR white ground, ink, dispatch blue (True) and alert red (False), green for correct
+   TYPE Archivo 800 + Public Sans
+   LAYOUT laptop: card left, board right; phone: card, then board */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1220);--ink:light-dark(#0e1424,#eef1f8);--mute:light-dark(#5b6476,#9aa3b8);
+--line:light-dark(#dde2ec,#26304a);--panel:light-dark(#f4f6fb,#151c30);
+--blue:#1f4fd8;--blue2:light-dark(#1a3fb0,#3a68ef);--red:#d7193a;--green:light-dark(#11804a,#2fbf73);--greenbg:light-dark(#e4f5ec,#123526);--redbg:light-dark(#fde8ec,#3a1520);--band:light-dark(#1636a8,#101a44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:20px}
+.hwrap{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font:800 clamp(28px,4vw,42px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{margin:6px 0 0;color:#c9d4ff;font-size:15px}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stat b{display:block;font:800 28px/1 Archivo,sans-serif;white-space:nowrap}
+.stat span{font-size:13px;color:#c9d4ff}
+.controls{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;padding-block:14px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button,.btn,select{font:600 14px "Public Sans",sans-serif;border:0;background:var(--panel);color:var(--ink);padding:10px 14px;min-height:42px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select{border:1px solid var(--line);border-radius:10px;font-size:16px;padding:8px 10px}
+.btn{border:1px solid var(--line);border-radius:10px}
+.btn:hover,.seg button:hover{filter:brightness(.96)}
+main{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;padding-bottom:48px}
+.card{border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);background:var(--bg)}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute);margin-bottom:10px;flex-wrap:wrap}
+.tag{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-weight:600}
+.qtext{font:700 clamp(20px,2.4vw,25px)/1.3 Archivo,sans-serif;letter-spacing:-.01em;margin:0 0 20px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;font:500 16px/1.4 "Public Sans",sans-serif;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue2)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--panel);font-weight:700;font-size:14px}
+.opt.good{border-color:var(--green);background:var(--greenbg)}
+.opt.bad{border-color:var(--red);background:var(--redbg)}
+.opt:disabled{cursor:default}
+.tf{display:grid;grid-template-columns:1fr;gap:12px}
+.tfb{display:flex;align-items:center;gap:16px;width:100%;min-height:78px;padding:0 22px;border:0;border-radius:12px;color:#fff;font:800 26px Archivo,sans-serif;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.22)}
+.tfb svg{flex:none}
+.tfb.t{background:var(--blue)}.tfb.f{background:var(--red)}
+.tfb:disabled{cursor:default;opacity:.35}
+.tfb.pick{opacity:1;outline:4px solid var(--green);outline-offset:3px}
+.tfb.pickbad{opacity:1;outline:4px solid var(--ink);outline-offset:3px}
+.tfb .res{margin-left:auto;font:600 15px "Public Sans",sans-serif}
+.fb{margin-top:18px;border-radius:12px;padding:14px 16px;border-left:5px solid}
+.fb.ok{background:var(--greenbg);border-color:var(--green)}
+.fb.no{background:var(--redbg);border-color:var(--red)}
+.fb b{display:block;margin-bottom:4px}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.side{display:grid;gap:16px;align-content:start;position:sticky;top:12px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel)}
+.panel h2{font:700 17px Archivo,sans-serif;margin:0 0 4px}
+.panel p{margin:0 0 12px;font-size:14px;color:var(--mute)}
+.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.cell{aspect-ratio:1;border-radius:4px;border:1px solid var(--line);background:var(--bg);font:600 10px "Public Sans",sans-serif;color:var(--mute);padding:0;cursor:pointer;display:grid;place-items:center}
+.cell.tfc{border-style:dashed}
+.cell.ok{background:var(--green);border-color:var(--green);color:#fff}
+.cell.no{background:var(--red);border-color:var(--red);color:#fff}
+.cell.cur{outline:2px solid var(--blue2);outline-offset:1px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+.mods{display:grid;gap:6px;font-size:14px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:8px;align-items:center}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green)}
+.mrow span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.done{text-align:center;padding:10px 0}
+.done .big{font:800 clamp(52px,8vw,76px)/1 Archivo,sans-serif;letter-spacing:-.02em}
+.missed{margin-top:18px;text-align:left;display:grid;gap:10px}
+.missed div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.missed small{color:var(--mute)}
+.note{font-size:13px;color:var(--mute);max-width:1240px;margin:0 auto;padding-bottom:28px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media(max-width:600px){.tfb{min-height:66px;font-size:22px}.board{gap:3px}.stats{gap:16px}.stat b{font-size:22px}}
+@media(prefers-reduced-motion:no-preference){.cell,.opt,.tfb{transition:background .15s,border-color .15s,opacity .15s}}
+</style>
+
+<header class="pad">
+  <div class="hwrap">
+    <div>
+      <h1>EMCC 1100 Practice</h1>
+      <p class="sub">120 questions · 80 multiple choice · 40 true/false · Modules 1–12, 14</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sAns">0/120</b><span>answered</span></div>
+      <div class="stat"><b id="sScore">–</b><span>score</span></div>
+      <div class="stat"><b id="sMiss">0</b><span>missed</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="pad">
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Question set">
+      <button id="setAll" aria-pressed="true">All 120</button>
+      <button id="setMC" aria-pressed="false">Multiple choice</button>
+      <button id="setTF" aria-pressed="false">True / false</button>
+      <button id="setMiss" aria-pressed="false">Missed only</button>
+    </div>
+    <select id="modSel" aria-label="Module filter"></select>
+    <button class="btn" id="shuf">Shuffle order</button>
+    <button class="btn" id="reset">Reset progress</button>
+  </div>
+</div>
+
+<div class="pad"><main>
+  <section class="card" id="card" aria-live="polite"></section>
+  <aside class="side">
+    <div class="panel">
+      <h2>Call board</h2>
+      <p>Every question in the current set. Tap a cell to jump.</p>
+      <div class="board" id="board"></div>
+      <div class="legend"><span><i style="background:var(--green);border-color:var(--green)"></i>Correct</span><span><i style="background:var(--red);border-color:var(--red)"></i>Missed</span><span><i style="border-style:dashed"></i>True/false</span></div>
+    </div>
+    <div class="panel">
+      <h2>By module</h2>
+      <p>Correct out of answered.</p>
+      <div class="mods" id="mods"></div>
+    </div>
+  </aside>
+</main></div>
+<p class="note pad">Built from your Week 2–11 notes, the Quiz Review (Modules 4, 5, 6, 7, 11) and Assignments 3 and 4. Shortcuts: A–D or 1–4 to answer, T / F for true/false, Enter for next.</p>
+
+<script>
+{
+const MOD={1:"1 · The telecommunicator",2:"2 · Communication",3:"3 · Call processing",4:"4 · Telephony",5:"5 · NG9-1-1",6:"6 · TTY & relay",7:"7 · Telematics",8:"8 · CAD",9:"9 · Radio techniques",10:"10 · Radio technology",11:"11 · Call classifications",12:"12 · ICS",14:"14 · Your career"};
+// MC: [module, question, options, answerIndex, explanation]
+const MC=[
+[1,"A neighbour calls asking for details about an incident on their street last night. They say they just want to know everyone is okay. What should you do?",["Briefly share the outcome so they can stop worrying","Read them the relevant CAD notes","Decline and direct them to the police public information office","Automatically transfer them to a supervisor"],2,"Confidentiality is as important as the duty to serve. Decline and point them to appropriate public channels."],
+[1,"Which type of PSAP serves all disciplines (police, fire, EMS) for all jurisdictions in a defined area such as a county?",["Single-agency","Multi-agency","Consolidated","Secondary"],2,"A consolidated PSAP is the most complex type and requires broad cross-discipline knowledge."],
+[1,"Which statement best describes a procedure?",["The course of action officially selected as the agency's guiding principle","The method by which a policy is carried out","An optional guideline that supervisors may ignore","The agency's formal statement of purpose"],1,"A policy establishes the rule; a procedure explains how the rule is carried out."],
+[1,"What does TERT stand for?",["Tactical Emergency Radio Team","Telecommunicator Emergency Response Taskforce","Trained Emergency Relay Technicians","Telecommunications Emergency Routing Table"],1,"TERTs are volunteer, specially trained teams deployed to help PSAPs that are overwhelmed or damaged."],
+[2,"Which of the following is NOT one of the six components of the communications cycle?",["Medium","Context","Feedback","Interpretation"],3,"The six components are sender, receiver, message, medium, context and feedback."],
+[2,"Caller: \"He has a gun!\" Telecommunicator: \"You say you saw a gun?\" Which active listening technique is this?",["Reflecting feelings","Paraphrasing","Nonverbal attending","Open-ended questioning"],1,"Paraphrasing is a brief rephrasing of what the sender said, confirming your interpretation."],
+[2,"Which of the following is an inference rather than an observation?",["The caller reports a man standing outside the door","The man is wearing a dark hoodie","The man is probably planning to break into the house","The man has been there for 20 minutes"],2,"An inference is a conclusion based on something known or assumed. Don't pass it along as fact."],
+[2,"Quality Assurance / Quality Improvement uses which ongoing cycle?",["Observe, Orient, Decide, Act","Plan, Do, Check, Act","Assess, Plan, Implement, Review","Receive, Process, Transmit, Record"],1,"QA/QI uses the Plan-Do-Check-Act (PDCA) cycle to evaluate performance and find improvements."],
+[3,"What is the generally accepted guideline for answering a call promptly?",["By the first ring","By the third ring","By the fifth ring","Within 30 seconds"],1,"Answer promptly, generally by the third ring. 9-1-1 lines are answered before non-emergency lines."],
+[3,"What are the four steps of basic call processing, in order?",["Greet, Answer, Process, Dispatch","Answer, Greet, Process, End","Answer, Locate, Dispatch, End","Greet, Locate, Process, Record"],1,"Answer, Greet, Process, End."],
+[3,"Of the six W's, which is the most important piece of information?",["What","Who","Where","Weapons"],2,"Where. If you can only get one piece of information, make sure it's the location, and always verify it."],
+[3,"In the CYMBALS vehicle description mnemonic, what does B stand for?",["Brand","Bumper stickers","Body style","Build year"],2,"Body: convertible, 2-door, hatchback, SUV, etc. Not the manufacturer's term."],
+[3,"How should a two-tone vehicle colour be described?",["Lighter colour first","Darker colour first","Top over bottom","Front to back"],2,"Two-tone vehicles are described \"top over bottom\"."],
+[3,"When taking a clothing description, which is the correct approach?",["Start with hats and glasses, then work down","Start at the shoes and work up","Start at the top and work down, leaving hats and glasses to the end","Only record the most noticeable item"],2,"Hats and glasses are left to the end because they are easily discarded or lost."],
+[3,"A revolver falls into which general weapon classification?",["Long guns","Handguns","Cutting instruments","Blunt instruments"],1,"Handguns include revolvers and semi-automatics. Long guns are rifles and shotguns."],
+[4,"What does ALI stand for?",["Automatic Line Identification","Automatic Location Identification","Assigned Location Index","Automated Locator Interface"],1,"ALI displays the address or location tied to the caller's number, pulled from a database."],
+[4,"What is the Master Street Address Guide (MSAG)?",["A paper map book kept at each console","The basis for call routing: street names, house number ranges and the responsible agency","A list of callback numbers for PBX systems","The database that stores the caller's phone number"],1,"The MSAG underlies E9-1-1 routing."],
+[4,"Which country introduced the first national emergency number, and when?",["USA, 1968","Canada, 1959","United Kingdom (999), 1937","United Kingdom (999), 1959"],2,"The UK's 999 came in 1937. Winnipeg followed in 1959; the US and Canada adopted 9-1-1 nationally in 1968."],
+[4,"Which was the first North American agency to adopt a central emergency number?",["Toronto, Ontario (1968)","Winnipeg, Manitoba (1959)","Haleyville, Alabama (1968)","Vancouver, British Columbia (1972)"],1,"Winnipeg, Manitoba, in 1959."],
+[4,"Which call routing method gives the caller the phone number of the correct agency and asks them to call it directly?",["Direct dispatch","Call transfer","Call relay","Call referral"],3,"Call referral is typically used for non-emergency and administrative calls."],
+[4,"In call relay, the telecommunicator:",["Transfers the caller to the correct PSAP and disconnects","Gathers the information and relays it to the appropriate agency rather than transferring the call","Dispatches units directly from the receiving PSAP","Gives the caller a number to call themselves"],1,"The caller is told the agency will be notified; the telecommunicator then calls that agency with the information."],
+[4,"What location does a PBX system often display to the PSAP?",["The exact room the caller is in","The address and number of a single central location, often the front office","The GPS coordinates of the handset","No location at all"],1,"The front office may be in a different building, city or even province. Get the unit, room, floor and full address."],
+[4,"What does Wireless E9-1-1 Phase I provide?",["Exact civic address of the caller","Estimated latitude and longitude","Callback number and the cell tower/sector the call came from","Caller's name and billing address"],2,"Phase I uses a pseudo-ANI with the tower/sector. Phase II adds estimated lat/long, still an estimate."],
+[4,"Which is a reason the ALI display might not match the incident location?",["ALI updates in real time from the caller's GPS","The caller moved but kept their old phone number","E9-1-1 only works on cellphones","ALI is always verified by the phone company before display"],1,"Always verify the incident location before ending the call: callers move, data goes stale, PBX shows one address, or the emergency is elsewhere."],
+[5,"By 2010, about what percentage of PSAP calls nationwide came from cellphones?",["27%","50%","70%","90%"],2,"70% of PSAP calls. (Separately, about 27% of U.S. households were cell-only by 2010.)"],
+[5,"In NG9-1-1, the ESInet replaces which legacy component?",["The CAD system","The selective router","The logging recorder","The ALI database"],1,"The Emergency Services IP Network replaces the old selective router and routes voice, text, video and data."],
+[5,"NG9-1-1 is often described as:",["A closed analog network","A \"network of networks\"","A replacement for CAD","A wireless-only system"],1,"A secure IP broadband system interconnecting PSAPs and sharing resources like CAD and RMS."],
+[5,"Under the text-to-9-1-1 protocol, what do you do right after acknowledging the text?",["Ask the nature of the emergency","Ask for the location","Ask the texter to call instead","Send a bounce-back message"],1,"Acknowledge immediately, then ask location first, use yes/no questions, and warn the texter of text's limits."],
+[5,"During a video call to 9-1-1, who controls the camera?",["The PSAP","The telecommunicator's supervisor","The caller","The carrier"],2,"The caller controls camera activation, not the PSAP."],
+[5,"A caller reports a civilian drone. What should you gather?",["Only the drone's colour","Location, description, direction of travel and the operator's location, then notify law enforcement","Nothing; drones are a federal matter only","The drone's serial number before dispatching"],1,"Get location, description, direction and operator location; notify law enforcement (and advise Transport Canada/FAA if near an airport)."],
+[5,"How do gunshot detection (audio detection) systems pinpoint a location?",["By the shooter's cellphone signal","Triangulation from multiple listening points","Satellite imagery","Witness 9-1-1 calls only"],1,"The system analyzes the sound from various listening points, gets a location fix and alerts dispatchers automatically."],
+[6,"Which is NOT one of the three ways to recognize a TTY call?",["A recorded announcement such as \"Hearing impaired caller, use TTY\"","Audible tones from TTY keys","Silence on the line","A text-to-9-1-1 bounce-back message"],3,"The three ways are a recorded announcement, audible tones and silence."],
+[6,"In Hearing Carry Over (HCO), the telecommunicator:",["Answers by telephone and replies on the TTY","Answers on the TTY and replies by telephone (voice)","Uses only the TTY","Uses a video interpreter"],1,"HCO: a speech-impaired caller listens by voice and types. You answer on TTY and respond by voice."],
+[6,"Voice Carry Over (VCO) is often preferred by:",["People who are speech impaired but hear well","People who became deaf or hard of hearing later in life","Deaf-blind callers","Callers using video relay"],1,"VCO lets a hearing-impaired caller speak directly and read the reply on the TTY."],
+[6,"On a TTY call, what does \"GA\" mean?",["Get ambulance","Go ahead","General alarm","Got answer"],1,"GA = go ahead, typed when you want the other person to respond."],
+[6,"What does \"SKSK\" indicate on a TTY call?",["Send key, send key","Stop keying; the conversation is finished","Speak, keep speaking","Sick, seek care"],1,"Both parties type SKSK to officially end the conversation."],
+[6,"What are the two key words in the ADA requirement for TTY access?",["Fast and fair","Direct and equal","Equal and optional","Direct and relayed"],1,"Direct: the PSAP itself must be equipped. Equal: TTY callers get the same quality of response and priority."],
+[6,"In Video Relay Service (VRS):",["A hard-of-hearing caller reads captions","A deaf caller signs ASL to a video interpreter who voices to the PSAP","A CA types the PSAP's replies","The PSAP sees the caller's location on video"],1,"The interpreter identifies as \"VRS call on behalf of a deaf caller\"."],
+[6,"Which question is best for a TTY conversation?",["Is the door unlocked?","Is the door locked or open?","Door status Q GA","Can you describe the door situation in detail?"],1,"Give choices instead of ambiguous yes/no phrasing, and keep sentences simple."],
+[7,"Telematics combines:",["Telephones and mathematics","Telecommunications and informatics","Television and radio","Telemetry and robotics"],1,"GPS, cellular communications and onboard vehicle computing, sent in real time."],
+[7,"Which piece of data does AACN provide that basic ACN does not?",["That a collision occurred","The vehicle's location","Basic vehicle ID","Delta-V"],3,"AACN adds delta-V, direction of principal force, seatbelt status per occupant, multiple impacts and injury probability."],
+[7,"Delta-V is transmitted to:",["The PSAP directly","The TCC, whose operator relays it to you","The nearest hospital","The responding ambulance"],1,"Delta-V goes to the TCC, not directly to the PSAP."],
+[7,"What is \"conference-in\"?",["A recorded announcement from the vehicle","A three-way call between the TCC operator, the telematics user and the telecommunicator","A conference of TCC supervisors","Transferring the call to another PSAP"],1,"All parties can hear and speak at the same time."],
+[7,"What is the first step when processing any telematics call?",["Dispatch units","Record the TCC reference number","Confirm the call is within the PSAP's jurisdiction","Attempt voice contact"],2,"Confirm jurisdiction first, and redirect to the right PSAP if needed."],
+[7,"Before a TCC begins tracking a stolen vehicle:",["The owner just needs to call the TCC","A stolen vehicle report must be filed with law enforcement (and a CPIC entry made)","The PSAP must activate the vehicle's slow-down","Insurance must approve"],1,"Tracking is a law-enforcement tool, not a consumer convenience."],
+[7,"For a stolen vehicle, which number does the TCC request from law enforcement?",["The VIN","The CPIC file-control number","The driver's licence number","The PSAP's callback number"],1,"The TCC confirms the vehicle is treated as stolen and asks for the CPIC file-control number."],
+[7,"The GPS system was designed for and is operated by:",["Transport Canada","The U.S. military","OnStar","The CRTC"],1,"At least 24 satellites about 11,000 nautical miles up, operated by the U.S. military."],
+[7,"Which is NOT one of the three general telematics call types?",["Emergency key press","Automatic crash notification","Vehicle location assistance","Roadside assistance dispatch"],3,"Most roadside assistance calls stay with the TCC and never reach the PSAP."],
+[8,"If CAD is interfaced with the E9-1-1 system, what does it enter automatically?",["The incident type","ANI/ALI (number and location)","Responding unit numbers","The caller's medical history"],1,"The telecommunicator still verifies ANI/ALI and edits it if the incident is elsewhere."],
+[8,"What does an Automated Vehicle Locator (AVL) do?",["Records radio traffic","Uses GPS to map response units and recommend the closest one","Tracks stolen telematics vehicles","Sends calls to station printers"],1,"AVL shows units on a digital map; CAD can then recommend the closest in-service unit."],
+[8,"A key advantage of MDTs/MDCs is that:",["They replace the radio entirely","Call details that take 30–60 seconds by voice can be sent in under a second","They don't need a connection to CAD","Messages on them are not recorded"],1,"They reduce radio air time, freeing the airwaves for emergency traffic."],
+[8,"Written in 24-hour time, 2:30 pm is:",["0230","1230","1430","2430"],2,"2:30 pm = 1430 hours. Noon = 1200, 2:00 am = 0200, 5:35 am = 0535."],
+[8,"For QA/QI, the best means of evaluating dispatch performance with logging recorders is:",["Reviewing only complaints","Randomly reviewing recorded calls","Recording only 9-1-1 lines","Reviewing CAD statistics alone"],1,"Random review validates and monitors performance. Recordings can also be used in court."],
+[9,"Using call-up method 1, the PSAP calling Unit One says:",["\"Dispatch, Unit One\"","\"Unit One, Dispatch\"","\"Dispatch to all units\"","\"Unit One, copy?\""],1,"Method 1: unit being called, then unit calling. Method 2 reverses it."],
+[9,"A radio broadcast should be no longer than:",["10 seconds","30 seconds","60 seconds","2 minutes"],1,"Break messages longer than 30 seconds so units can ask for repeats and priority traffic can interrupt."],
+[9,"If units constantly ask you to repeat information, you are most likely:",["Using the wrong channel","Speaking too fast","Using clear speech","Speaking too quietly"],1,"Units often copy by hand in poor conditions. Slow down."],
+[9,"When broadcasting an address number with only one or two digits, you should:",["Spell each digit phonetically","Say the word \"number\" first","Skip the number and give the cross street","Give it twice without pausing"],1,"1–2 digits: use \"number\" first. 3 or more digits: broadcast them individually."],
+[9,"What is echo procedure?",["Repeating the important parts of a message to confirm and emphasize them","Using a repeater to extend range","Playing back a logging recording","Asking units to repeat their last transmission"],0,"Used in pursuits and high-risk incidents, and helps units who missed the original."],
+[9,"In fire/EMS dispatch, when is supplemental information given?",["Before the alert tones","With the preliminary dispatch","After units acknowledge","Only when units arrive"],2,"Preliminary dispatch is kept minimal; hazards, life threats and patient status follow once units acknowledge."],
+[10,"What is the main function of a repeater?",["To record transmissions","To receive and re-transmit signals on a different frequency, extending range","To scramble transmissions","To page fire and EMS units"],1,"Repeaters let low-power portables reach a nearby tower instead of a distant PSAP."],
+[10,"Front-end clipping happens when:",["The button is released too early","Someone talks before the repeater has picked up the signal","Two units transmit at once","The battery is low"],1,"Hold the button a moment before speaking. Releasing too soon causes rear-end clipping."],
+[10,"In a trunked radio system:",["Each agency has its own dedicated frequency","Many talk groups share frequencies and a central controller assigns a free channel","Only one radio can transmit on the whole system","Repeaters aren't used"],1,"A \"system busy\" signal only occurs when every assigned frequency is in use."],
+[10,"APCO Project 25 (P25), started in 1989, is:",["A CAD software standard","A common standard for land mobile radio interoperability","The NG9-1-1 standard","A TTY protocol"],1,"All P25 radios can talk to each other; ISSI links P25 systems so users can roam."],
+[11,"A caller reports a suspect fled on foot 2 minutes ago. How is this classified?",["In progress","Just occurred","Delayed","Unfounded"],1,"Just occurred: recently ended, no immediate threat, but the suspect may still be close."],
+[11,"A theft is discovered hours after it happened. How is this classified?",["In progress","Just occurred","Delayed","Priority one"],2,"Delayed: conditions have stabilized, report/investigation needed. Misclassifying it as in progress wastes resources."],
+[11,"The AMBER Alert is named after:",["Amber Hagerman, 9, abducted and murdered in Arlington, Texas, in 1996","Amber Stafford, Ontario, 2009","A U.S. senator who sponsored the law","The amber colour of emergency lights"],0,"AMBER also stands for America's Missing: Broadcast Emergency Response."],
+[11,"Which criterion did Ontario add after the 2009 Tori Stafford case?",["The child must be missing 24 hours","The victim is under 18","The suspect vehicle must be known","Parents must request the alert"],1,"Ontario's four criteria: confirmed abduction, under 18, danger of serious injury, helpful information available."],
+[11,"When a bomb threat is received directly at the PSAP, you should:",["Paraphrase the threat into CAD","Record the exact wording of the threat","Hang up quickly and dispatch","Challenge the caller to reveal their identity"],1,"Never paraphrase. Keep the caller on the line, note background noise, don't antagonize."],
+[11,"How long must someone be missing before a missing person report is filed?",["24 hours","48 hours","72 hours","There is no fixed waiting period"],3,"Age, mental/physical condition, behaviour and circumstances decide when a report is filed."],
+[11,"For a prowler call, you should instruct the caller to:",["Go outside to look","Stay inside and put away any weapons","Confront the prowler from a window","Hang up and wait for police"],1,"Keep the caller inside, have weapons put away, and tell responders if the caller is armed."],
+[11,"In the FAST stroke assessment, T stands for:",["Temperature","Time symptoms started","Tongue movement","Treatment given"],1,"\"Time is brain.\" Document onset time precisely."],
+[11,"ITAC stands for:",["International Telecommunications Advisory Council","Integrated Terrorism Assessment Centre","Incident Tactical Assessment Command","Integrated Threat Alert Communications"],1,"ITAC coordinates counter-terrorism with agencies like CSIS, RCMP and Public Safety Canada."],
+[12,"ICS grew out of which organization formed after the 1970s Southern California wildfires?",["FEMA","FIRESCOPE","NIMS","APCO"],1,"FIRESCOPE: Firefighting Resources of California Organized for Potential Emergencies."],
+[12,"What is the recommended ICS span of control?",["1–2 subordinates","3–7 subordinates","8–12 subordinates","No limit"],1,"It varies with the incident, tasks, hazards and distances between personnel."],
+[12,"Unity of command means:",["All agencies share one commander","Each person reports to only one supervisor","Command never transfers","All radio traffic goes to dispatch"],1,"One of the ICS accountability principles, with check-in, span of control and deployment."],
+[12,"Which General Staff section is known as the \"Thinkers\"?",["Operations","Planning","Logistics","Finance/Administration"],1,"Operations = do-ers, Planning = thinkers, Logistics = getters, Finance/Admin = payers."],
+[12,"The Command Staff consists of the Incident Commander plus:",["Operations, Planning and Logistics chiefs","The PIO, Safety Officer and Liaison Officer","The PSAP supervisor and two telecommunicators","The mayor and fire chief"],1,"Command Staff: IC, Public Information Officer, Safety Officer, Liaison Officer."],
+[14,"The biological clock, which controls circadian rhythms, is activated by:",["Caffeine","Light coming in through the eyes","Meal times","Body temperature"],1,"It is set for us to be awake by day and asleep at night. Shift work forces it out of sync."],
+[14,"The purpose of Critical Incident Stress Debriefing (CISD) is to:",["Find out who made mistakes on a call","Lessen the impact of an event and speed recovery in normal people having normal reactions to abnormal events","Replace the Employee Assistance Program","Decide on disciplinary action"],1,"A trained team guides individuals or groups toward emotional closure on the incident."],
+[14,"Who has ultimate control over your state of mind?",["Your supervisor","Your coworkers","You","Your callers"],2,"Negativity is a state of mind. A positive attitude produces positive results."]
+];
+// TF: [module, statement, answer, explanation]
+const TF=[
+[1,"The telecommunicator is often called the \"first\" first-responder.",true,"They are usually the first point of contact with the public safety system."],
+[1,"When policy doesn't cover a situation, the telecommunicator should do nothing until a supervisor is available.",false,"Use professional judgment guided by the agency's mission, values and the spirit of existing policy."],
+[2,"Hearing is an active process, while listening happens passively.",false,"It's the reverse: hearing is passive, listening takes active, conscious effort."],
+[2,"Paraphrasing is a brief rephrasing of information the sender provided.",true,"It shows you're listening and confirms your interpretation."],
+[3,"If you can only get one piece of information, make sure it's the caller's name.",false,"Make sure it's WHERE: the exact location."],
+[3,"Calls can be dispatched with just the location.",true,"True, but the more information the better."],
+[3,"A caller's social status may be used to raise the priority of their call.",false,"Never let a caller's real or perceived status override a priority decision."],
+[4,"Emergency VoIP calls may come in over administrative lines.",true,"VoIP calls don't always route over 9-1-1 trunks, so they can arrive on admin lines. Verify location."],
+[4,"The USA and Canada adopted 9-1-1 nationally in 1968.",true,"UK 999 in 1937, Winnipeg in 1959, then 9-1-1 nationally in 1968."],
+[4,"Call tracing procedures are the same at every agency, whether the call is wireless or wireline.",false,"Tracing differs by agency, location and wireless vs wireline. It is confidential and may need a special activation number."],
+[4,"Basic 9-1-1 automatically displays the caller's phone number and address.",false,"Basic 9-1-1 gives no automatic caller information. ANI/ALI come with Enhanced 9-1-1."],
+[5,"Video, text and other data features of smartphones are posing new challenges to PSAPs to adapt to new technologies.",true,"This is why NG9-1-1 was needed."],
+[5,"Every agency can now accept text-to-9-1-1.",false,"The agreement was signed in 2014 but rollout is ongoing. A bounce-back message tells texters to call where text isn't available."],
+[5,"Telecommunicators may dispatch solely on the basis of a social media post.",false,"Social media is unverified intelligence only."],
+[5,"In NG9-1-1, a functional element must match one specific product or PSAP position.",false,"An FE (dispatch, call handling, mobile data, incident creation) doesn't have to map 1:1 to a product or position."],
+[6,"A silent, open-line call should be treated as a possible TTY call until proven otherwise.",true,"Send a TTY query right away. Don't hang up on silence."],
+[6,"PSAPs may require TTY callers to go through 7-1-1 relay instead of calling 9-1-1 directly.",false,"Under the ADA, access must be direct and equal. Relay adds unnecessary delay."],
+[6,"On a TTY, XXXX is typed to show the previous word was an error.",true,"The correct word follows the XXXX."],
+[6,"Both parties on a TTY call can type at the same time.",false,"TTY communication goes one direction at a time; parties take turns."],
+[7,"A telematics vehicle's location is automatically updated after the first call.",false,"Location is set at the time of the call. If the vehicle is moving, the TCC must query it again."],
+[7,"Most roadside assistance calls stay with the TCC and never reach the PSAP.",true,"They escalate only for safety emergencies, unresponsive callers, medical distress or traffic hazards."],
+[7,"A \"Good Samaritan\" telematics call is made by a subscriber on behalf of another motorist in distress.",true,"It's a type of emergency key press (Mayday button) call."],
+[7,"All telematics calls must route through a TCC before reaching the PSAP.",false,"eCall in Europe and some connected platforms contact PSAPs directly."],
+[8,"CAD interoperability allows neighbouring PSAPs to share live call and unit information.",true,"Via shared software, a third-party solution, or CAD-to-CAD interfaces."],
+[8,"Instant messages on MDTs are informal and are not recorded.",false,"They are typically recorded, may be recalled for public scrutiny and must be professional."],
+[9,"Radio 10 codes are a requirement for all emergency incidents.",false,"Clear speech is recommended for interoperability; it reduces training time, miscommunication and errors."],
+[9,"A microphone click is an acceptable way to acknowledge a radio transmission.",false,"Always acknowledge. Use \"stand by\" if your response will be delayed."],
+[9,"Each base station must identify itself by call sign during each transmission or once every 30 minutes.",true,"This is a CRTC/Industry Canada requirement."],
+[9,"A BOLO should include the type of incident, time lapse, place of occurrence, descriptions and weapons.",true,"Enough specific information to give units a good chance of identifying the suspect or vehicle."],
+[10,"Portable radios are more powerful than mobile radios.",false,"Mobile radios are permanently installed in vehicles and are more powerful than portables."],
+[10,"Telecommunicators are normally responsible for repairing radio equipment.",false,"They report changes in performance to a supervisor and disinfect equipment before and after shift."],
+[10,"Tactical frequencies usually are not repeater frequencies and cover only a small area.",true,"Units are often dispatched on a repeater channel, then switch to tactical on scene."],
+[11,"CPIC stands for Canadian Police Identification Center.",false,"CPIC = Canadian Police Information Centre."],
+[11,"Fire roughly doubles in size every minute.",true,"Time is always critical on fire calls."],
+[11,"In a mass casualty incident, wait for confirmation before sending additional ALS units.",false,"Dispatch additional ALS proactively. Don't wait for confirmation."],
+[11,"If a person in a mental health crisis is armed or actively violent, law enforcement takes priority over EMS access to the scene.",true,"Safety first."],
+[12,"In ICS, the command designator changes each time command is transferred to a new person.",false,"The person may change but the command call sign stays the same."],
+[12,"A staging area is a temporary location where resources wait for assignment.",true,"Others: the Incident Command Post (on-scene command) and the Triage Area."],
+[14,"Secondary stress is also called compassion fatigue or vicarious traumatization.",true,"It comes from interacting with people experiencing trauma."],
+[14,"Shift workers experience less stress than non-shift workers.",false,"Shift work forces circadian rhythms out of sync, a \"double whammy\" with the job's built-in stressors."]
+];
+
+// fixed per-question shuffle of options so correct letters are spread across A–D
+const mix=(r,i)=>{let s=(i+1)*7919%2147483647||1;const idx=r[2].map((_,k)=>k);for(let k=idx.length-1;k>0;k--){s=s*16807%2147483647;const j=s%(k+1);[idx[k],idx[j]]=[idx[j],idx[k]]}
+  return {o:idx.map(k=>r[2][k]),a:idx.indexOf(r[3])}};
+const Q=[...MC.map((r,i)=>({id:"m"+i,type:"mc",m:r[0],q:r[1],...mix(r,i),e:r[4]})),...TF.map((r,i)=>({id:"t"+i,type:"tf",m:r[0],q:r[1],a:r[2],e:r[3]}))];
+const byId=Object.fromEntries(Q.map(x=>[x.id,x]));
+const KEY="pst-final-quiz-v1";
+let st={ans:{},set:"all",mod:"all",order:Q.map(x=>x.id),pos:0,shuffled:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.order&&s.order.length===Q.length)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>st);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isRight=(q,v)=>v!==undefined&&v===q.a;
+
+let list=[];
+function build(){
+  list=st.order.map(id=>byId[id]).filter(q=>
+    (st.set==="all"||(st.set==="mc"&&q.type==="mc")||(st.set==="tf"&&q.type==="tf")||(st.set==="miss"&&st.ans[q.id]!==undefined&&!isRight(q,st.ans[q.id])))&&
+    (st.mod==="all"||String(q.m)===st.mod));
+  if(st.pos>=list.length)st.pos=Math.max(0,list.length-1);
+}
+const shapeT='<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="7" y="7" width="16" height="16" fill="#fff" transform="rotate(45 15 15)"/></svg>';
+const shapeF='<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 5 27 25H3Z" fill="#fff"/></svg>';
+
+function renderCard(){
+  const c=$("card");
+  if(!list.length){c.innerHTML=`<div class="done"><div class="big">0</div><p>${st.set==="miss"?"No missed questions in this set. Nice work.":"No questions match this filter."}</p><button class="btn primary" data-act="all">Show all questions</button></div>`;return}
+  const q=list[st.pos],v=st.ans[q.id],answered=v!==undefined;
+  let body="";
+  if(q.type==="mc"){
+    body='<div class="opts">'+q.o.map((t,i)=>{let cls="";if(answered){if(i===q.a)cls="good";else if(i===v)cls="bad"}
+      return `<button class="opt ${cls}" data-mc="${i}" ${answered?"disabled":""}><span class="k">${"ABCD"[i]}</span><span>${esc(t)}</span></button>`}).join("")+"</div>";
+  }else{
+    const b=(val,label)=>{let cls="";if(answered){if(val===q.a)cls="good";else if(val===v)cls="bad"}
+      return `<button class="opt ${cls}" data-tf="${val}" ${answered?"disabled":""}><span class="k">${label[0]}</span><span>${label}</span></button>`};
+    body='<div class="opts">'+b(true,"True")+b(false,"False")+"</div>";
+  }
+  let fb="";
+  if(answered){const ok=isRight(q,v);
+    const ansTxt=q.type==="mc"?`${"ABCD"[q.a]}. ${esc(q.o[q.a])}`:(q.a?"True":"False");
+    fb=`<div class="fb ${ok?"ok":"no"}"><b>${ok?"Correct.":"Not quite. Answer: "+ansTxt}</b>${esc(q.e)}</div>`}
+  const last=st.pos===list.length-1;
+  c.innerHTML=`<div class="meta"><span>Question ${st.pos+1} of ${list.length} · ${q.type==="mc"?"Multiple choice":"True / false"}</span><span class="tag">Module ${esc(MOD[q.m])}</span></div>
+  <p class="qtext">${esc(q.q)}</p>${body}${fb}
+  <div class="nav"><button class="btn" data-act="prev" ${st.pos===0?"disabled":""}>Previous</button>
+  ${last&&answered?'<button class="btn primary" data-act="results">See results</button>':`<button class="btn primary" data-act="next">${answered?"Next question":"Skip"}</button>`}</div>`;
+}
+function renderResults(){
+  const done=list.filter(q=>st.ans[q.id]!==undefined),right=done.filter(q=>isRight(q,st.ans[q.id])),miss=done.filter(q=>!isRight(q,st.ans[q.id]));
+  const pct=done.length?Math.round(right.length/done.length*100):0;
+  $("card").innerHTML=`<div class="done"><div class="big">${pct}%</div><p>${right.length} correct of ${done.length} answered in this set${done.length<list.length?` (${list.length-done.length} skipped)`:""}.</p>
+  <div class="nav" style="justify-content:center"><button class="btn primary" data-act="miss" ${miss.length?"":"disabled"}>Retry missed (${miss.length})</button><button class="btn" data-act="restart">Start this set again</button></div>
+  ${miss.length?'<div class="missed">'+miss.map(q=>`<div><small>Module ${esc(MOD[q.m])}</small><br>${esc(q.q)}<br><b>${q.type==="mc"?esc(q.o[q.a]):(q.a?"True":"False")}</b></div>`).join("")+"</div>":""}</div>`;
+}
+function renderSide(){
+  $("board").innerHTML=list.map((q,i)=>{const v=st.ans[q.id];const cls=v===undefined?"":isRight(q,v)?"ok":"no";
+    return `<button class="cell ${q.type==="tf"?"tfc":""} ${cls} ${i===st.pos?"cur":""}" data-jump="${i}" aria-label="Question ${i+1}">${i+1}</button>`}).join("");
+  const all=Object.keys(st.ans).map(id=>byId[id]).filter(Boolean),right=all.filter(q=>isRight(q,st.ans[q.id]));
+  $("sAns").textContent=all.length+"/120";
+  $("sScore").textContent=all.length?Math.round(right.length/all.length*100)+"%":"–";
+  $("sMiss").textContent=all.length-right.length;
+  $("mods").innerHTML=Object.keys(MOD).map(m=>{const qs=Q.filter(q=>String(q.m)===m),a=qs.filter(q=>st.ans[q.id]!==undefined),r=a.filter(q=>isRight(q,st.ans[q.id]));
+    const w=a.length?r.length/a.length*100:0;
+    return `<div class="mrow"><span>${esc(MOD[m])}</span><span class="bar"><i style="width:${w}%"></i></span><span>${r.length}/${a.length}</span></div>`}).join("");
+  ["setAll","setMC","setTF","setMiss"].forEach((id,i)=>$(id).setAttribute("aria-pressed",String(["all","mc","tf","miss"][i]===st.set)));
+  $("modSel").value=st.mod;
+}
+let showRes=false;
+function render(){build();showRes&&list.length?renderResults():renderCard();renderSide();save()}
+
+$("modSel").innerHTML='<option value="all">All modules</option>'+Object.keys(MOD).map(m=>`<option value="${m}">Module ${esc(MOD[m])}</option>`).join("");
+const setSet=s=>{st.set=s;st.pos=0;showRes=false;render()};
+$("setAll").onclick=()=>setSet("all");$("setMC").onclick=()=>setSet("mc");$("setTF").onclick=()=>setSet("tf");$("setMiss").onclick=()=>setSet("miss");
+$("modSel").onchange=e=>{st.mod=e.target.value;st.pos=0;showRes=false;render()};
+$("shuf").onclick=()=>{const a=Q.map(x=>x.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}st.order=a;st.pos=0;showRes=false;render()};
+let confirmReset=false;
+$("reset").onclick=()=>{if(!confirmReset){confirmReset=true;$("reset").textContent="Tap again to clear";setTimeout(()=>{confirmReset=false;$("reset").textContent="Reset progress"},3000);return}
+  confirmReset=false;$("reset").textContent="Reset progress";st.ans={};st.order=Q.map(x=>x.id);st.pos=0;st.set="all";st.mod="all";showRes=false;render()};
+
+function answer(v){const q=list[st.pos];if(!q||st.ans[q.id]!==undefined||showRes)return;st.ans[q.id]=v;render()}
+function go(d){if(showRes)return;const n=st.pos+d;if(n>=0&&n<list.length){st.pos=n;render()}else if(n>=list.length){showRes=true;render()}}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.mc!==undefined)answer(+t.dataset.mc);
+  else if(t.dataset.tf!==undefined)answer(t.dataset.tf==="true");
+  else if(t.dataset.jump!==undefined){showRes=false;st.pos=+t.dataset.jump;render()}
+  else if(t.dataset.act){const a=t.dataset.act;
+    if(a==="next")go(1);else if(a==="prev")go(-1);else if(a==="results"){showRes=true;render()}
+    else if(a==="miss"){setSet("miss")}
+    else if(a==="restart"){list.forEach(q=>delete st.ans[q.id]);st.pos=0;showRes=false;render()}
+    else if(a==="all"){st.mod="all";setSet("all")}}});
+document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.metaKey||e.ctrlKey||e.altKey)return;const q=list[st.pos];if(!q||showRes)return;const k=e.key.toLowerCase();
+  if(q.type==="mc"){const i="abcd".indexOf(k)>-1?"abcd".indexOf(k):"1234".indexOf(k);if(i>-1&&i<q.o.length){answer(i);return}}
+  else{if(k==="t"){answer(true);return}if(k==="f"){answer(false);return}}
+  if(k==="enter"&&st.ans[q.id]!==undefined){e.preventDefault();go(1)}
+  else if(k==="arrowright")go(1);else if(k==="arrowleft")go(-1)});
+render();
+}
+</script>
+
+</body></html>
